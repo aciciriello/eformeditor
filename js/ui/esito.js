@@ -1,7 +1,7 @@
 // Schede guidate per gli avvisi di aggiudicazione: compilazione dell'esito del lotto e ripresa dei dati dal bando.
 import { h } from "./dom.js";
 import { notify } from "./modal.js";
-import { lotti, creaEsito, esitoDi, importaDaAvviso } from "../core/esito.js";
+import { lotti, creaEsito, importaDaAvviso, statoEsito } from "../core/esito.js";
 import { importXml } from "../core/xmlimport.js";
 
 const STATI = [["selec-w", "È stato scelto un vincitore"], ["clos-nw", "Nessun vincitore: gara chiusa (deserta, annullata…)"], ["open-nw", "Vincitore non ancora scelto"]];
@@ -31,10 +31,11 @@ export function cardEsito(app) {
     const ls = lotti(n);
     if (!ls.length) box.append(h("p", { class: "hint" }, "Prima inserisci almeno un lotto nella sezione «Lotto» (oppure carica il bando)."));
     for (const l of ls) {
-      const done = !!esitoDi(n, l.id) && !!Object.keys(esitoDi(n, l.id).v).filter((k) => k !== "OPT-322-LotResult").length;
+      const st = statoEsito(n, l.id), done = st.stato && !st.manca.length;
       box.append(h("div", { class: "esito-row" },
-        h("span", {}, h("b", {}, l.id), l.caption ? ` — ${l.caption}` : "", done ? h("span", { class: "pill ok", style: "margin-left:.5rem" }, "esito inserito") : h("span", { class: "pill", style: "margin-left:.5rem" }, "da compilare")),
-        h("button", { type: "button", class: done ? "" : "primary", onclick: () => apri(app, l, draw) }, done ? "Rifai l'esito" : "Compila l'esito")));
+        h("span", {}, h("b", {}, l.id), l.caption ? ` — ${l.caption}` : "", done ? h("span", { class: "pill ok", style: "margin-left:.5rem" }, "esito completo") : h("span", { class: "pill bad", style: "margin-left:.5rem" }, "da completare"),
+          !done ? h("small", { style: "display:block;margin-top:.3rem;color:var(--red-ink,#b00020)" }, "Manca: " + st.manca.join(", ") + ".") : null),
+        h("button", { type: "button", class: done ? "" : "primary", onclick: () => apri(app, l, draw) }, done ? "Modifica l'esito" : "Compila l'esito")));
     }
   };
   draw();

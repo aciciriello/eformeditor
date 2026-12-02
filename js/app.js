@@ -282,6 +282,7 @@ const app = {
       } else if (holder) tgt = holder.querySelector(".inst") || holder;
     }
     if (!tgt && i.nodeId) tgt = (k && q(`[data-node="${CSS.escape(i.nodeId)}"][data-inst="${k}"]`)) || q(`[data-node="${CSS.escape(i.nodeId)}"]`);
+    if (/^ND-NoticeResult|^BR-BT-00137-0215|^BR-BT-00150|^BR-OPT-00321|^BR-BT-13713|^BR-BT-00720|^BR-BT-00773/.test(i.id) && q(".esito-card")) tgt = q(".esito-card");
     if (tgt) {
       const target = tgt;
       let p = target.parentElement; while (p) { if (p.tagName === "DETAILS") p.open = true; p = p.parentElement; }
@@ -346,18 +347,26 @@ const app = {
       const total = notice.tree.length;
       content.append(
         h("div", { class: "progress" }, h("span", {}, `Passo ${this.section + 1} di ${total + 1}`), h("div", { class: "bar2", "aria-hidden": "true" }, h("i", { style: `width:${Math.round(((this.section + 1) / (total + 1)) * 100)}%` }))),
-        ...this.cards(), form.renderSection(notice.tree[this.section]));
+        ...this.cards(), this.tecnico(form.renderSection(notice.tree[this.section])));
     }
     this.refreshSide(); this.paintSaved(); this.paintActions(); this.paintStatus(); this.paintFooterBar();
   },
   /** Schede guidate degli avvisi di aggiudicazione (prima sezione: dati dal bando; sezione risultati: esito dei lotti). */
   cards() {
     const isRes = /^(can|compl|veat)/.test(this.notice.info.type || "") || !!this.notice.groups["ND-LotResult"];
+    this.cardsOn = false;
     if (!isRes) return [];
     const g = this.notice.tree[this.section], out = [];
+    this.cardsOn = true;
     if (this.section === 0) out.push(cardBando(this));
     if (g?.nd === "ND-NoticeResult") out.push(cardEsito(this));
     return out;
+  },
+  /** Nei risultati dell'avviso i blocchi tecnici (risultato, offerta, parte offerente, appalto) sono costruiti dalla scheda guidata: li teniamo chiusi. */
+  tecnico(el) {
+    const g = this.notice.tree[this.section];
+    if (g?.nd !== "ND-NoticeResult" || !this.cardsOn) return el;
+    return h("details", { class: "grp tecnico" }, h("summary", {}, "Dati tecnici dell'esito (di solito non serve toccarli)"), el);
   },
   /** Controllo immediato su richiesta (senza aspettare quello automatico). */
   async checkNow() {

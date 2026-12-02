@@ -107,3 +107,21 @@ export function importaDaAvviso(n, src) {
   n.syncCounters();
   return copiati;
 }
+
+/** Cosa manca per un lotto, in parole semplici (legge il modello, non l'XML). */
+export function statoEsito(n, lotId) {
+  const re = esitoDi(n, lotId);
+  const stato = re?.v["BT-142-LotResult"];
+  if (!re || !stato) return { stato: null, manca: ["l'esito della gara (c'è un vincitore? quante offerte?)"] };
+  if (stato !== "selec-w") return { stato, manca: [] };
+  const manca = [];
+  const te = n.instances("ND-LotTender").find((t) => JSON.stringify(t).includes(`"${lotId}"`));
+  const teId = te?.v["OPT-321-Tender"];
+  const tp = te && n.instances("ND-TenderingParty").find((x) => x.v["OPT-210-Tenderer"] === te.v["OPT-310-Tender"]);
+  const orgId = tp && JSON.stringify(tp).match(/"OPT-300-Tenderer":"([^"]+)"/)?.[1];
+  if (!orgId) manca.push("l'aggiudicatario (chi ha vinto)");
+  if (!te?.v["BT-720-Tender"]) manca.push("l'importo di aggiudicazione");
+  const co = n.instances("ND-SettledContract").find((c) => teId && JSON.stringify(c).includes(`"${teId}"`));
+  if (!co?.v["BT-145-Contract"]) manca.push("la data del contratto");
+  return { stato, manca };
+}
