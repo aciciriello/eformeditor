@@ -334,6 +334,11 @@ const app = {
       h("h2", {}, `Avviso ${notice.id}`),
       h("p", { class: "which" }, notice.info.n),
       h("div", { class: "status", id: "status", "aria-live": "polite" }),
+      h("label", { class: "sdkpick", title: "Versione eForms dichiarata nel file XML che scarichi. Scegli la 1.13 se la tua piattaforma (PAD) valida con quella." },
+        h("span", {}, "Formato XML per la piattaforma"),
+        h("select", { id: "sdkpick", onchange: (e) => { notice.compat13 = e.target.value === "1.13"; this.saveDraft(); notify(notice.compat13 ? "L'XML sarà scaricato in formato eForms 1.13 (codici adattati)." : "L'XML sarà scaricato in formato eForms 1.15."); } },
+          h("option", { value: "1.13", selected: !!notice.compat13 }, "eForms SDK 1.13 (PAD)"),
+          h("option", { value: "1.15", selected: !notice.compat13 }, "eForms SDK 1.15 (ultima)"))),
       ...notice.tree.map((g, i) => h("button", { type: "button", "data-sec": i, "aria-current": String(this.section === i), onclick: () => { this.section = i; this.showEditor(); window.scrollTo(0, 0); } },
         g.n, h("span", { class: "pill" }, "…"))),
       h("hr"),
@@ -398,6 +403,7 @@ const app = {
     this.notice.stampDispatch();
     let xml = generateXml(this.notice);
     if (this.notice.compat13) xml = toSdk113(xml);
+    else xml = xml.replace(/(<cbc:CustomizationID>)eforms-sdk-1\.\d+(<\/cbc:CustomizationID>)/, `$1eforms-sdk-${this.store.meta.sdk.split(".").slice(0, 2).join(".")}$2`);
     const d = new Date(), p = (x) => String(x).padStart(2, "0");
     save(new Blob([xml], { type: "application/xml" }), `eforms-${this.notice.id}-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}.xml`);
     this.saveDraft();
