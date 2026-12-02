@@ -58,6 +58,8 @@ export const NOTA_MAXPART = "Obbligatorio per la tua piattaforma (eForms 1.13) q
 export function toSdk113(xml) {
   return xml
     .replace(/(<cbc:CustomizationID>)eforms-sdk-1\.\d+(<\/cbc:CustomizationID>)/, "$1eforms-sdk-1.13$2")
+    // la statistica «offerte da grandi imprese» (t-large) esiste solo dalla 1.14: nella 1.13 il codice non e' valido
+    .replace(/[ \t]*<efac:ReceivedSubmissionsStatistics>\s*<efbc:StatisticsCode listName="received-submission-type">t-large<\/efbc:StatisticsCode>[\s\S]*?<\/efac:ReceivedSubmissionsStatistics>\s*/g, "")
     // nella 1.13 il riferimento all'organo di ricorso non ha l'attributo schemeName (come negli scheletri delle PAD)
     .replace(/(<cac:AppealReceiverParty>\s*<cac:PartyIdentification>\s*<cbc:ID) schemeName="organization"/g, "$1")
     .replace(/(<cbc:TendererRequirementTypeCode listName="(?:exclusion-grounds-source|selection-criteria-source)">)epo-acc-espd-request(<)/g, "$1epo-sub-espd$2");
