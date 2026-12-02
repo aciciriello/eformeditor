@@ -119,7 +119,7 @@ export function generateXmlWithMap(notice, { pretty = true } = {}) {
 
   const fmt = (f, inst, raw) => {
     const s = String(raw);
-    if (f.t === "date") return formatDate(s);
+    if (f.t === "date") return f.ps && /Z$/.test(f.ps) && s === f.ps.replace(/Z$/, "") ? f.ps : formatDate(s); // valori fissi con fuso «Z» (es. OPT-999 delle PAD) restano identici
     if (f.t === "time") return formatTime(s, dateOf(inst, f));
     if (f.t === "indicator") return s === "true" || s === "1" ? "true" : s === "false" || s === "0" ? "false" : s;
     // gli importi vanno sempre con due decimali e il punto (le piattaforme rifiutano «227460» con l'errore «formato importo non valido»)
