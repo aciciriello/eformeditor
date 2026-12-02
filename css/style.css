@@ -211,3 +211,11 @@ body.working{padding-bottom:calc(var(--fstrip) + 3px + 68px)}
 .reqnote{margin:.2rem 0 .4rem;font-size:.85rem;font-weight:600;color:var(--err)}
 .tarpick{margin-top:.5rem;max-width:100%}
 p.hint{margin:.4rem 0 0;font-size:.9rem;color:#1b5e20;font-weight:600}
+.esito-card{margin-bottom:1rem}
+.esito-row{display:flex;gap:.8rem;align-items:center;justify-content:space-between;padding:.55rem 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.esito-dlg{max-width:38rem;max-height:90vh;overflow:auto;width:100%}
+.esito-dlg h2{margin:.1rem 0 .6rem;font-size:1.25rem}
+.ef{display:flex;flex-direction:column;gap:.2rem;margin:.55rem 0;font-weight:500}
+.ef input,.ef select{font:inherit;padding:.45rem .6rem;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.ef small{font-weight:400;color:var(--muted,#667)}
+.ef-grp{border-left:3px solid var(--line);padding-left:.8rem;margin:.4rem 0}

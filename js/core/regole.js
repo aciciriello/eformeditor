@@ -3,6 +3,10 @@ export const HINTS = [
   [/^BR-BT-00727/, "Aggiungi «Luogo di esecuzione» e indica almeno il Paese (es. Italia) e la suddivisione NUTS (es. ITF48 per la provincia BAT).", "Obbligatorio: indica il Paese e la suddivisione NUTS (es. Italia, ITF48)."],
   [/^BR-BT-00137/, "Nel lotto indica la durata del contratto (es. 12 mesi) oppure la data di inizio e la data di fine.", "Indica la durata, oppure la data di inizio e di fine."],
 ];
+HINTS.unshift(
+  [/^ND-NoticeResult|^BR-BT-00137-0215|^BR-BT-00150|^BR-OPT-00321|^BR-BT-13713|^BR-BT-00720|^BR-BT-00773/, "Manca l'esito della gara. Vai in «Risultato dell'avviso» e premi «Compila l'esito» per il lotto: ti chiedo vincitore, importo e numero di offerte e collego io tutto il resto.", "Compila l'esito del lotto in «Risultato dell'avviso»."],
+  [/^BR-BT-00541|^BR-BT-00543/, "Il criterio di aggiudicazione ha una descrizione ma manca il peso. Nel lotto, in «Criteri di aggiudicazione», indica il peso (es. 100) nel blocco «criterio di valore ponderato», oppure compila la descrizione del metodo di ponderazione.", "Indica il peso del criterio di aggiudicazione (es. 100)."],
+);
 export const hintFor = (i) => HINTS.find(([re]) => re.test(i.id))?.[1];
 export const shortHintFor = (i) => HINTS.find(([re]) => re.test(i.id))?.[2];
 
@@ -10,6 +14,7 @@ export const shortHintFor = (i) => HINTS.find(([re]) => re.test(i.id))?.[2];
 export const RULE_FIDS = [
   [/^BR-BT-00727-0228/, ["BT-5141-Procedure", "BT-5071-Procedure"]],
   [/^BR-BT-00727-0230/, ["BT-5141-Lot", "BT-5071-Lot"]],
+  [/^BR-BT-00(541|543)/, ["BT-541-Lot-WeightNumber", "BT-5421-Lot", "BT-543-Lot"]],
   [/^BR-BT-00137/, ["BT-36-Lot", "BT-36-Lot-Unit", "BT-536-Lot", "BT-537-Lot"]],
 ];
 

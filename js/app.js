@@ -9,6 +9,7 @@ import { h, clear } from "./ui/dom.js";
 import { Form, instKey } from "./ui/form.js";
 import { renderPicker } from "./ui/picker.js";
 import { renderCheck } from "./ui/check.js";
+import { cardBando, cardEsito } from "./ui/esito.js";
 import { confirmBox, notify } from "./ui/modal.js";
 import { generateXmlWithMap } from "./core/xmlgen.js";
 import { validateXml } from "./core/validate.js";
@@ -243,6 +244,7 @@ const app = {
     return this.errors.get(`${fid}|${instKey(inst)}`) || this.errors.get(`${fid}|`) || [];
   },
   sectionOf(i) {
+    if (/^BR-BT-00137-0215/.test(i.id)) return this.secOfNode["ND-NoticeResult"];
     let s = i.fid != null ? this.secOfField[i.fid] ?? this.secOfField[this.store.fields[i.fid]?.ao] : undefined;
     if (s === undefined && i.nodeId) s = this.secOfNode[i.nodeId];
     return s;
@@ -344,9 +346,28 @@ const app = {
       const total = notice.tree.length;
       content.append(
         h("div", { class: "progress" }, h("span", {}, `Passo ${this.section + 1} di ${total + 1}`), h("div", { class: "bar2", "aria-hidden": "true" }, h("i", { style: `width:${Math.round(((this.section + 1) / (total + 1)) * 100)}%` }))),
-        form.renderSection(notice.tree[this.section]));
+        ...this.cards(), form.renderSection(notice.tree[this.section]));
     }
     this.refreshSide(); this.paintSaved(); this.paintActions(); this.paintStatus(); this.paintFooterBar();
+  },
+  /** Schede guidate degli avvisi di aggiudicazione (prima sezione: dati dal bando; sezione risultati: esito dei lotti). */
+  cards() {
+    const isRes = /^(can|compl|veat)/.test(this.notice.info.type || "") || !!this.notice.groups["ND-LotResult"];
+    if (!isRes) return [];
+    const g = this.notice.tree[this.section], out = [];
+    if (this.section === 0) out.push(cardBando(this));
+    if (g?.nd === "ND-NoticeResult") out.push(cardEsito(this));
+    return out;
+  },
+  /** Controllo immediato su richiesta (senza aspettare quello automatico). */
+  async checkNow() {
+    if (!this.notice) return;
+    clearTimeout(this._live);
+    while (this.validating) await new Promise((r) => setTimeout(r, 200));
+    notify("Controllo in corso…");
+    await this.runLive();
+    const n = (this.lastResult?.issues || []).filter((i) => i.role === "E").length;
+    notify(n ? `Ci sono ${n} cose da sistemare: usa «Vai alla prossima» nel riquadro rosso a sinistra.` : "Tutto a posto: l'avviso supera i controlli.");
   },
   paintFooterBar() {
     document.getElementById("actbar")?.remove();
@@ -395,7 +416,7 @@ const app = {
     const b = (label, fn, cls = "", title) => h("button", { type: "button", class: `hbtn ${cls}`, title: title || label, onclick: fn }, h("span", { class: "lbl" }, label));
     actions.append(b("Apri un XML o una bozza…", () => this.importFile(), "", "Riprendi un avviso già scaricato dalla tua piattaforma (XML eForms) o una bozza salvata (.json)"));
     if (this.notice) {
-      actions.append(b("Salva bozza", () => this.downloadDraft()), b("Cambia avviso", () => this.leave()), b("Scarica XML", () => this.downloadXml(), "pri"));
+      actions.append(b("Controlla ora", () => this.checkNow(), "", "Controlla subito l'avviso e aggiorna l'elenco delle cose da sistemare"), b("Salva bozza", () => this.downloadDraft()), b("Cambia avviso", () => this.leave()), b("Scarica XML", () => this.downloadXml(), "pri"));
     }
   },
 };
